@@ -15,6 +15,7 @@ import { ArmiesPage, ArmyFormPage, ArmyPage } from './pages/ArmiesPage'
 import { PlayersPage, PlayerPage, AccountPage, AdminPage } from './pages/PlayersPage'
 import { AuthPage } from './pages/AuthPage'
 import { BattlePage, NewBattlePage } from './pages/BattlePages'
+import { ChronicleEditorPage, ChroniclePage } from './pages/ChroniclePages'
 
 export function SetupScreen() {
   return <section className="setup panel"><p className="eyebrow">AWAITING CONNECTION</p><Shield size={52} strokeWidth={1} /><h1>Establish your command link</h1>
@@ -56,6 +57,9 @@ function Shell() {
         <Route path="/armies/new" element={<ArmyFormPage />} />
         <Route path="/armies/:id" element={<ArmyPage />} />
         <Route path="/armies/:id/edit" element={<ArmyFormPage />} />
+        <Route path="/armies/:armyId/chronicles/new" element={<ChronicleEditorPage />} />
+        <Route path="/armies/:armyId/chronicles/:entryId" element={<ChroniclePage />} />
+        <Route path="/armies/:armyId/chronicles/:entryId/edit" element={<ChronicleEditorPage />} />
         <Route path="/players" element={<PlayersPage />} />
         <Route path="/players/:id" element={<PlayerPage />} />
         <Route path="/account" element={<AccountPage />} />

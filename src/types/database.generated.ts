@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           owner_id: string
           subfaction: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -64,6 +65,7 @@ export type Database = {
           uploaded_at: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           army_id: string
           caption?: string
@@ -109,6 +111,7 @@ export type Database = {
           uploaded_at: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           army_id: string
           file_extension: string
@@ -148,6 +151,96 @@ export type Database = {
           },
         ]
       }
+      army_lore_entries: {
+        Row: {
+          army_id: string
+          associated_battle_id: string | null
+          author_id: string
+          campaign_id: string | null
+          category: string
+          content: NonNullable<Json>
+          content_version: number
+          cover_image_path: string | null
+          created_at: string
+          id: string
+          published_at: string | null
+          revision: number
+          status: string
+          subtitle: string
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          army_id: string
+          associated_battle_id?: string | null
+          author_id?: string
+          campaign_id?: string | null
+          category?: string
+          content: NonNullable<Json>
+          content_version?: number
+          cover_image_path?: string | null
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          revision?: number
+          status?: string
+          subtitle?: string
+          title?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          army_id?: string
+          associated_battle_id?: string | null
+          author_id?: string
+          campaign_id?: string | null
+          category?: string
+          content?: NonNullable<Json>
+          content_version?: number
+          cover_image_path?: string | null
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          revision?: number
+          status?: string
+          subtitle?: string
+          title?: string
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "army_lore_entries_army_id_fkey"
+            columns: ["army_id"]
+            isOneToOne: false
+            referencedRelation: "armies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "army_lore_entries_associated_battle_id_fkey"
+            columns: ["associated_battle_id"]
+            isOneToOne: false
+            referencedRelation: "battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "army_lore_entries_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "army_lore_entries_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       battle_images: {
         Row: {
           battle_id: string
@@ -157,6 +250,7 @@ export type Database = {
           uploaded_at: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           battle_id: string
           caption?: string
@@ -200,6 +294,7 @@ export type Database = {
           result: string
           victory_points: number | null
         }
+        ComputedFields: never
         Insert: {
           army_id: string
           battle_id: string
@@ -251,6 +346,7 @@ export type Database = {
           response: string
           revision: number
         }
+        ComputedFields: never
         Insert: {
           battle_id: string
           player_id: string
@@ -298,6 +394,7 @@ export type Database = {
           submitted_by: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           battle_date: string
           campaign_id: string
@@ -346,6 +443,7 @@ export type Database = {
           army_id: string
           campaign_id: string
         }
+        ComputedFields: never
         Insert: {
           army_id: string
           campaign_id: string
@@ -380,6 +478,7 @@ export type Database = {
           player_id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           id?: string
@@ -427,6 +526,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -468,6 +568,7 @@ export type Database = {
           created_at: string
           player_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           player_id: string
@@ -496,6 +597,7 @@ export type Database = {
           id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -547,6 +649,7 @@ export type Database = {
           theme: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -579,6 +682,7 @@ export type Database = {
           username: string | null
           wins: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "campaign_members_campaign_id_fkey"
@@ -610,7 +714,38 @@ export type Database = {
         }[]
       }
       create_campaign: { Args: { data: Json }; Returns: string }
+      delete_lore_entry: {
+        Args: { eid: string; expected_revision: number }
+        Returns: undefined
+      }
       join_campaign: { Args: { cid: string }; Returns: undefined }
+      lore_battle_options: {
+        Args: { aid: string; campaign_filter?: string; page_offset?: number }
+        Returns: {
+          battle_date: string
+          campaign_id: string
+          campaign_name: string
+          commanders: string
+          id: string
+          involves_army: boolean
+          mission: string
+          result: string
+        }[]
+      }
+      lore_campaign_options: {
+        Args: { aid: string }
+        Returns: {
+          id: string
+          name: string
+          status: string
+        }[]
+      }
+      lore_cover_paths: {
+        Args: { eid: string }
+        Returns: {
+          path: string
+        }[]
+      }
       manage_member: {
         Args: { active: boolean; cid: string; new_role: string; pid: string }
         Returns: undefined
@@ -639,9 +774,70 @@ export type Database = {
         Returns: undefined
       }
       save_campaign: { Args: { cid: string; data: Json }; Returns: undefined }
+      save_lore_entry: {
+        Args: {
+          aid: string
+          data: Json
+          eid?: string
+          expected_revision?: number
+        }
+        Returns: {
+          army_id: string
+          associated_battle_id: string | null
+          author_id: string
+          campaign_id: string | null
+          category: string
+          content: NonNullable<Json>
+          content_version: number
+          cover_image_path: string | null
+          created_at: string
+          id: string
+          published_at: string | null
+          revision: number
+          status: string
+          subtitle: string
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "army_lore_entries"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_global_admin: {
         Args: { enabled: boolean; pid: string }
         Returns: undefined
+      }
+      set_lore_cover: {
+        Args: { eid: string; expected_revision: number; path?: string }
+        Returns: {
+          army_id: string
+          associated_battle_id: string | null
+          author_id: string
+          campaign_id: string | null
+          category: string
+          content: NonNullable<Json>
+          content_version: number
+          cover_image_path: string | null
+          created_at: string
+          id: string
+          published_at: string | null
+          revision: number
+          status: string
+          subtitle: string
+          title: string
+          updated_at: string
+          visibility: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "army_lore_entries"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       submit_battle: { Args: { cid: string; data: Json }; Returns: string }
     }

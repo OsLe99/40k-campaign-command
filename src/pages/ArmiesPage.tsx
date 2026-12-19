@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Plus, Swords } from 'lucide-react'
 import { api, PAGE_SIZE } from '../services/api'
@@ -8,6 +8,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useAction } from '../hooks/useAction'
 import { Gallery, SignedImage } from '../components/Gallery'
 import { ArmyLists } from '../components/ArmyLists'
+import { ChronicleArchive } from '../components/Chronicles'
 import { Button } from '../components/ui/button'
 import { Empty, ErrorBox, Feedback, Field, Loading, PageHeader, Pagination, RequireLogin } from '../components/ui/shared'
 import type { Army } from '../types/domain'
@@ -50,6 +51,7 @@ export function ArmyFormPage() {
 }
 export function ArmyPage() {
   const { id = '' } = useParams()
+  const [search] = useSearchParams()
   const { user } = useAuth()
   const action = useAction()
   const q = useQuery({ queryKey: ['army', id], queryFn: () => api.army(id) })
@@ -61,12 +63,14 @@ export function ArmyPage() {
   const moderate = admins.data?.some(r => r.player_id === user?.id) || false
   return <><PageHeader eyebrow={a.faction} title={a.name} action={(owner || moderate) && <Button asChild variant="outline"><Link to={`/armies/${id}/edit`}>Edit army</Link></Button>}>
     <p>{a.subfaction}</p><Link to={`/players/${a.owner_id}`}>View commander →</Link></PageHeader><Feedback action={action} />
+    <nav className="tabs" aria-label="Army sections"><Button asChild variant={search.get('tab') !== 'chronicles' ? 'default' : 'ghost'}><Link to={`/armies/${id}`}>Overview</Link></Button><Button asChild variant={search.get('tab') === 'chronicles' ? 'default' : 'ghost'}><Link to={`/armies/${id}?tab=chronicles`}>Chronicles</Link></Button></nav>
+    {search.get('tab') === 'chronicles' ? <ChronicleArchive key={`${id}-${user?.id || 'anonymous'}`} armyId={id} canManage={owner || moderate} /> : <>
     <section className="panel"><p className="prose">{a.description || 'No army lore recorded.'}</p></section>
     <ArmyLists key={id} armyId={id} canUpload={owner} canModerate={moderate} />
     <Gallery kind="army" id={id} canUpload={owner} canModerate={moderate}
       onMain={owner ? async path => {
         const { error } = await db().from('armies').update({ main_image_path: path }).eq('id', id)
         if (error) throw error
-      } : undefined} />
+      } : undefined} /></>}
   </>
 }

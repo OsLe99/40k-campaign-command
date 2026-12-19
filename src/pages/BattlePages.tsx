@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useAction } from '../hooks/useAction'
 import { BattleForm } from '../components/BattleForm'
 import { Gallery } from '../components/Gallery'
+import { RelatedChronicles } from '../components/Chronicles'
 import { Button } from '../components/ui/button'
 import { Badge, Empty, ErrorBox, Feedback, Field, Loading, PageHeader, RequireLogin } from '../components/ui/shared'
 
@@ -66,5 +67,6 @@ export function BattlePage() {
     {admin && <form className="panel stack" onSubmit={resolve}><h2>Administrative resolution</h2><Field label="Decision"><select name="decision"><option>Confirmed</option><option>Rejected</option></select></Field><Field label="Resolution reason"><textarea name="reason" required maxLength={2000} rows={3} /></Field><Button type="submit" disabled={action.pending}>Record resolution</Button></form>}
     {user && <section className="panel"><h2>Confirmation history</h2>{responses.data?.length ? responses.data.map(r => <div className="list-row wrap" key={`${r.player_id}-${r.revision}`}><div><strong>{profiles.data?.find(p => p.id === r.player_id)?.display_name || 'Commander'}</strong><p>{r.reason}</p><small>Revision {r.revision} · {new Date(r.responded_at).toLocaleString()}</small></div><Badge>{r.response}</Badge></div>) : <Empty>No visible responses.</Empty>}</section>}
     <Gallery kind="battle" id={id} canUpload={admin || !!(active && participant && b.status !== 'Rejected')} canModerate={admin} />
+    <RelatedChronicles key={id} battleId={id} />
   </>
 }
