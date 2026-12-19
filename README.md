@@ -10,6 +10,7 @@ A responsive, unofficial Warhammer 40,000 narrative campaign tracker. Static Rea
 - Private image buckets, authorized signed reads, size/type restrictions, captions, main army images, image removal, and retryable failed-upload cleanup.
 - Exported army-list attachments (NewRecruit JSON/ROS/ROSZ, TXT, PDF), with public downloads and owner-controlled uploads.
 - Automatic milestone achievements with privacy-aware confirmed-battle progress on profiles, the command desk, and campaign pages.
+- Optional Army Chronicles: structured fictional articles, private drafts, cover images, and existing-battle references without changing actual game records.
 
 ## Prerequisites and initial state
 Use Node 24 LTS (minimum supported 22.12), npm, and an accessible Supabase project or Docker-compatible runtime for local Supabase. The Supabase CLI is a pinned development dependency.
@@ -105,6 +106,37 @@ Only Confirmed reports count; Pending, Disputed, and Rejected reports do not. Pr
 **Visibility is caller-specific.** Public viewers see only accessible public history; authorized members and administrators may see additional private progress. Badges never bypass campaign/battle RLS. The UI explains this and separates cached metrics by player, campaign scope, and viewer. Changes made through the app invalidate queries; other changes appear on the next query refresh/window focus (not through push notifications).
 
 The additive migration `20261126225302_automatic_milestone_achievements.sql` is applied to the connected hosted project and matches its migration history. Generated native RPC types are included. `scripts/check-achievements.sql` checks visibility, campaign scope, opponent deduplication, correction/reconfirmation, and reopening in one rolled-back transaction; it passed both locally in PGlite and against hosted PostgreSQL without retaining fixtures. Browser achievement scenarios use mocked API responses, while hosted API checks separately exercise the real read-only RPC. Manual/voted awards, normalized-faction milestones, and permanent award history are not part of this feature.
+
+## Army Chronicles
+Open an army → **Chronicles** to read its narrative archive. **Overview** retains existing army lore, list attachments, and the photo gallery. Archive search covers titles/intros; filters cover category, campaign, and battle. Published entries sort by first publication date; managers can switch to drafts ordered by last edit.
+
+Only the army owner and global administrators can create, edit, publish, unpublish, or delete chronicles. Campaign administration or membership alone does not grant army editing rights. Authors are bound to the creating account and cannot be impersonated or changed. Categories are labels, not writing restrictions.
+
+Use **New chronicle entry**, write with the formatting toolbar, and **Preview article** before publishing. Headings, paragraphs, bold/italic, lists, blockquotes, and HTTP(S) links are supported. New entries are private drafts; incomplete text can be saved as a draft, while publishing requires a real title and article text. Explicit confirmation is required for publication, unpublishing, and deletion. Save before leaving: this is not automatic background autosave or collaborative editing. Revision checks reject stale saves rather than overwrite another editor's changes.
+
+Content is versioned, validated JSON rather than arbitrary HTML. The editor is lazy-loaded only on writing pages. PostgreSQL and the client enforce a bounded node/mark/attribute schema (200 KB, depth 16, at most 5,000 nodes); readers and previews render allowlisted React elements with escaped text and safe links. Arbitrary HTML, executable links, remote inline images, and other unsupported nodes are not supported. Inline images are deferred; optional covers are available now.
+
+### Visibility and references
+- **Draft** or **Private:** current army owner/global administrators only.
+- **Published + Campaign Members:** active members/admins of the explicitly selected eligible campaign, plus army managers.
+- **Published + Public:** readable through army access, with additional campaign/battle access checks when associated.
+
+Choose no campaign/battle for general history. When linking a battle, the picker prioritizes battles involving this army, then other visible battles in campaigns where it is registered or has participated. It shows date, campaign, other commanders, and the army's result when applicable. A game does not need a written report to be referenced. One optional battle is supported per entry; it can be removed or changed later.
+
+Linked articles appear under **Related Army Chronicles** on the actual battle page, with links in both directions. Multiple armies can publish different perspectives on the same engagement. If a linked campaign/battle becomes inaccessible, the article is hidden from that reader instead of exposing restricted IDs, details, excerpts, or covers; managers still retain their own article, but restricted battle labels/links are not rendered. Campaign context is retained after battle deletion so an article does not unexpectedly become public.
+
+Corrections, rejection, confirmation changes, campaign completion/reopening, and membership changes never rewrite article content or status. Deleted battles nullify only the article's battle reference. Army/campaign deletion cannot cascade away chronicles. Chronicle operations never change game results, confirmations, standings, or achievements; writing is never required and earns no rewards. Authors must still avoid intentionally publishing sensitive details in free-form narrative text.
+
+### Cover images and verification
+Covers use a separate private `chronicle-covers` bucket: JPEG/PNG/WebP, nonempty client-side, up to 8 MiB, with unique uploader/entry/object paths and article-scoped Storage policies. A draft is persisted before uploading. Reader URLs are signed for 60 seconds and refreshed while mounted; previously loaded public text/images or already issued URLs cannot be retroactively revoked. There are no permanent public URLs.
+
+If a cover fails, saved text remains recoverable through **Open saved article** or the army's Drafts view. Retry from the current saved article. **Retry cover cleanup** uses account/project-scoped browser intents and a manager-only read-only file manifest; it never removes a currently referenced cover. Replacements attach the new cover before cleaning the old one. Removals/delete perform Storage HTTP cleanup before unlinking/finalizing metadata. Partial failures remain retryable; refresh if concurrent revision checks reject the operation. Storage objects are never deleted directly through SQL.
+
+The tested additive migrations `20261219003519_army_chronicles.sql`, `20261219003905_chronicle_cover_manifest.sql`, and `20261219005708_chronicle_title_validation.sql` are applied to the MCP-verified hosted project; local filenames and SQL fingerprints match its history. Native public-schema types were refreshed, including current PostgREST metadata.
+
+`scripts/check-chronicles.sql` passed locally and on hosted PostgreSQL with all fixtures rolled back: drafts/covers, public/member/private-reference isolation, immutable authors, owner/global management, membership revocation, and unchanged game data. Unit/database and desktop/mobile tests cover editing/preview/publication, associations, correction/deletion independence, malformed documents, stale saves, and media failures. Browser transfers use fixtures; an actual signed-in hosted cover upload/replace/download/delete round trip remains to be checked after frontend rollout. Native Docker-stack checks remain unavailable locally.
+
+Supabase advisors additionally flag the three intentional guarded chronicle write RPCs as [authenticated SECURITY DEFINER functions](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable); they use fixed search paths, explicit role/revision validation, and restricted execution grants. Do not revoke authenticated execution indiscriminately. The existing [disabled leaked-password protection warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) remains unchanged.
 
 ## Authorization and photographs
 All exposed application tables use RLS and explicit grants. Ordinary clients cannot directly write memberships, global roles, participants, confirmations, or battle statuses. Validated PostgreSQL functions are transactional, have fixed search paths, and restrict execution grants. The standings view uses caller security.

@@ -168,6 +168,34 @@ code { font-family: Consolas, monospace; background: var(--surface-raised); padd
 .achievement-card progress { width: 100%; height: 10px; accent-color: var(--primary); margin-top: auto; }
 .achievement-card small { display: block; }
 .achievement-panel > .field { max-width: 440px; margin-bottom: 20px; }
+.chronicle-reader, .chronicle-writing { max-width: 1000px; margin: auto; }
+.chronicle-reader .page-header { align-items: flex-start; }
+.chronicle-reader .page-header h1 { overflow-wrap: anywhere; }
+.chronicle-introduction { font-family: var(--heading-font); font-size: 1.25rem; line-height: 1.65; overflow-wrap: anywhere; }
+.chronicle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.chronicle-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.chronicle-card h3 { font-family: var(--heading-font); font-size: 1.5rem; }
+.chronicle-card h3, .chronicle-card p { margin: 0; overflow-wrap: anywhere; }
+.chronicle-card > p { color: var(--muted); font-size: 14px; }
+.chronicle-cover { display: block; width: 100%; max-height: 480px; object-fit: contain; background: var(--surface-raised); border-radius: var(--radius); margin-bottom: 24px; }
+.chronicle-card .chronicle-cover { height: 220px; margin: 0; }
+.chronicle-filters { margin-bottom: 24px; }
+.lore-prose { max-width: 72ch; margin: auto; font-size: 16px; line-height: 1.85; overflow-wrap: anywhere; color: var(--foreground); }
+.lore-prose h2, .lore-prose h3 { font-family: var(--heading-font); margin: 1.5em 0 .6em; line-height: 1.3; }
+.lore-prose h2 { font-size: 1.8rem; }
+.lore-prose h3 { font-size: 1.4rem; }
+.lore-prose p { margin: 0 0 1.1em; }
+.lore-prose ul, .lore-prose ol { padding-left: 1.8em; margin: 1em 0; }
+.lore-prose ul { list-style: disc; }
+.lore-prose ol { list-style: decimal; }
+.lore-prose li { margin: .4em 0; }
+.lore-prose blockquote { border-left: 3px solid var(--primary); padding-left: 20px; margin: 1.5em 0; color: var(--muted); font-style: italic; }
+.lore-prose a { color: var(--primary); text-decoration: underline; }
+.lore-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.lore-toolbar [aria-pressed=true] { border-color: var(--primary); background: var(--surface-raised); color: var(--primary); }
+.lore-editor-surface { min-height: 320px; padding: 20px; max-width: none; border: 1px solid var(--border-strong); border-radius: var(--control-radius); background: var(--input); }
+.lore-link-controls { margin-top: 16px; }
+.lore-editor { min-width: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 960px) {
   .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -179,6 +207,9 @@ code { font-family: Consolas, monospace; background: var(--surface-raised); padd
   .two-column { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
+  .chronicle-grid { grid-template-columns: 1fr; }
+  .lore-editor-surface { padding: 14px; }
+  .lore-toolbar .button { padding: 10px 12px; }
   .achievement-grid { grid-template-columns: 1fr; }
   .photo-viewer { width: calc(100vw - 16px); height: calc(100dvh - 16px); padding: 12px; }
   .photo-viewer-header h2 { font-size: 1rem; }
